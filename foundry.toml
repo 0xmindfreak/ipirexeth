@@ -1,0 +1,18 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+auto_detect_remappings = false
+chain_id = 1
+auto_detect_solc = false
+solc_version = "0.8.25"
+evm_version = "shanghai"
+via_ir = false
+cbor_metadata = true
+use_literal_content = false
+bytecode_hash = "ipfs"
+optimizer = true
+optimizer_runs = 200
+libraries = ["src/libraries/InstitutionalPirexEthConfigurationLogic.sol:InstitutionalPirexEthConfigurationLogic:0x2b827dD0e75E25b9d5c03424d88Cd2709c62eD21", "src/libraries/InstitutionalPirexEthDepositLogic.sol:InstitutionalPirexEthDepositLogic:0x9a4D116eDa832BbbE6671d1a2f7BBa58016787AC", "src/libraries/InstitutionalPirexEthGenericLogic.sol:InstitutionalPirexEthGenericLogic:0xf1892Da66124A8f75e5e1DEeC5Cd471cDEF3dd82", "src/libraries/InstitutionalPirexEthValidationLogic.sol:InstitutionalPirexEthValidationLogic:0x3B86e38DD1A85fa181508F4B1A24F358DC9d2a9E", "src/libraries/InstitutionalPirexEthValidatorManagementLogic.sol:InstitutionalPirexEthValidatorManagementLogic:0xf57727C6468B2E279F4574DD414547569E758105", "src/libraries/InstitutionalPirexEthWithdrawLogic.sol:InstitutionalPirexEthWithdrawLogic:0x583c299BA5c6caD55fDd89a3534f14fE8B4C90d6", "src/libraries/ValidatorQueue.sol:ValidatorQueue:0x7111c8bc4D214F88823eC06bbEd120dDcE69f75a"]
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
