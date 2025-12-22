@@ -3,7 +3,9 @@ pragma solidity 0.8.25;
 
 import {ERC20} from "solmate/tokens/ERC20.sol";
 import {ERC20Upgradeable} from "openzeppelin-contracts-upgradeable/contracts/token/ERC20/ERC20Upgradeable.sol";
-import {AccessControlDefaultAdminRulesUpgradeable} from "openzeppelin-contracts-upgradeable/contracts/access/extensions/AccessControlDefaultAdminRulesUpgradeable.sol";
+import {
+    AccessControlDefaultAdminRulesUpgradeable
+} from "openzeppelin-contracts-upgradeable/contracts/access/extensions/AccessControlDefaultAdminRulesUpgradeable.sol";
 import {Errors} from "../libraries/Errors.sol";
 import {Initializable} from "openzeppelin-contracts-upgradeable/contracts/proxy/utils/Initializable.sol";
 import {WrappedTokenStorage} from "./WrappedTokenStorage.sol";
@@ -70,31 +72,20 @@ contract WrappedToken is
      * @param initialDelay        uint48  The initial delay value.
      * @param initialDefaultAdmin address The initial default admin address.
      */
-    function initialize(
-        string memory _name,
-        string memory _symbol,
-        uint48 initialDelay,
-        address initialDefaultAdmin
-    ) external initializer {
-        __AccessControlDefaultAdminRules_init(
-            initialDelay,
-            initialDefaultAdmin
-        );
+    function initialize(string memory _name, string memory _symbol, uint48 initialDelay, address initialDefaultAdmin)
+        external
+        initializer
+    {
+        __AccessControlDefaultAdminRules_init(initialDelay, initialDefaultAdmin);
         __ERC20_init(_name, _symbol);
     }
 
-    function wrap(
-        address _receiver,
-        uint256 _amount
-    ) external onlyRole(MINTER_ROLE) {
+    function wrap(address _receiver, uint256 _amount) external onlyRole(MINTER_ROLE) {
         underlyingToken.transferFrom(msg.sender, address(this), _amount);
         _mint(_receiver, _amount);
     }
 
-    function unwrap(
-        address _receiver,
-        uint _amount
-    ) external onlyRole(BURNER_ROLE) {
+    function unwrap(address _receiver, uint256 _amount) external onlyRole(BURNER_ROLE) {
         _burn(msg.sender, _amount);
         underlyingToken.transfer(_receiver, _amount);
     }
@@ -106,11 +97,7 @@ contract WrappedToken is
      * @param  _to      address  Account to be approved.
      * @param  _amount  uint256  Amount to be approved.
      */
-    function operatorApprove(
-        address _from,
-        address _to,
-        uint256 _amount
-    ) external onlyRole(OPERATOR_ROLE) {
+    function operatorApprove(address _from, address _to, uint256 _amount) external onlyRole(OPERATOR_ROLE) {
         if (_from == address(0)) revert Errors.ZeroAddress();
         if (_to == address(0)) revert Errors.ZeroAddress();
 

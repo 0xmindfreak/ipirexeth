@@ -38,9 +38,7 @@ library InstitutionalPirexEthValidationLogic {
      * @dev This function checks the validity of setting the maximum processed validator count.
      * @param count uint256 The new maximum count of processed validators.
      */
-    function validateSetMaxProcessedValidatorCount(
-        uint256 count
-    ) external pure {
+    function validateSetMaxProcessedValidatorCount(uint256 count) external pure {
         if (count == 0) {
             revert Errors.InvalidMaxProcessedCount();
         }
@@ -55,13 +53,10 @@ library InstitutionalPirexEthValidationLogic {
      * @param ipxEth   address    ipxEth contract address.
      * @param receiver address    The address to receive the emergency withdrawal funds.
      */
-    function validateEmergencyWithdraw(
-        uint256 paused,
-        uint256 amount,
-        address token,
-        address ipxEth,
-        address receiver
-    ) external pure {
+    function validateEmergencyWithdraw(uint256 paused, uint256 amount, address token, address ipxEth, address receiver)
+        external
+        pure
+    {
         if (paused == Constants._NOT_PAUSED) revert Errors.NotPaused();
         if (receiver == address(0)) revert Errors.ZeroAddress();
         if (amount == 0) revert Errors.ZeroAmount();
@@ -77,11 +72,10 @@ library InstitutionalPirexEthValidationLogic {
      * @param f       DataTypes.Fees The fee type for which the maximum fee is being set.
      * @param fee     uint32         The new maximum fee to be set for the specified fee type.
      */
-    function validateSetFee(
-        mapping(DataTypes.Fees => uint32) storage maxFees,
-        DataTypes.Fees f,
-        uint32 fee
-    ) external view {
+    function validateSetFee(mapping(DataTypes.Fees => uint32) storage maxFees, DataTypes.Fees f, uint32 fee)
+        external
+        view
+    {
         if (fee > maxFees[f]) revert Errors.InvalidFee();
     }
 
@@ -93,11 +87,10 @@ library InstitutionalPirexEthValidationLogic {
      * @param f      DataTypes.Fees The fee type for which the maximum fee is being set.
      * @param maxFee uint32         The new maximum fee to be set for the specified fee type.
      */
-    function validateSetMaxFee(
-        mapping(DataTypes.Fees => uint32) storage fees,
-        DataTypes.Fees f,
-        uint32 maxFee
-    ) external view {
+    function validateSetMaxFee(mapping(DataTypes.Fees => uint32) storage fees, DataTypes.Fees f, uint32 maxFee)
+        external
+        view
+    {
         if (maxFee < fees[f] || maxFee > Constants.DENOMINATOR) {
             revert Errors.InvalidMaxFee();
         }
@@ -119,11 +112,10 @@ library InstitutionalPirexEthValidationLogic {
      * @dev This function checks if depositing ether is not paused for privileged deposit operations.
      * @param pirexEthValidatorVars DataTypes.PirexEthValidatorVars Storage structure containing validator variables.
      */
-    function validateDepositPrivileged(
-        DataTypes.PirexEthValidatorVars storage pirexEthValidatorVars
-    ) external view {
-        if (pirexEthValidatorVars.depositEtherPaused == Constants._PAUSED)
+    function validateDepositPrivileged(DataTypes.PirexEthValidatorVars storage pirexEthValidatorVars) external view {
+        if (pirexEthValidatorVars.depositEtherPaused == Constants._PAUSED) {
             revert Errors.DepositingEtherPaused();
+        }
     }
 
     /**
@@ -132,10 +124,7 @@ library InstitutionalPirexEthValidationLogic {
      * @param assets   uint256 The amount of assets to be redeemed.
      * @param receiver address The recipient address for the redeemed assets.
      */
-    function validateInitiateRedemption(
-        uint256 assets,
-        address receiver
-    ) external pure {
+    function validateInitiateRedemption(uint256 assets, address receiver) external pure {
         if (assets == 0) revert Errors.ZeroAmount();
         if (receiver == address(0)) revert Errors.ZeroAddress();
     }
@@ -146,10 +135,7 @@ library InstitutionalPirexEthValidationLogic {
      * @param assets   uint256 The amount of assets to be redeemed.
      * @param receiver address The recipient address for the redeemed assets.
      */
-    function validateRedeemWithIUpxEth(
-        uint256 assets,
-        address receiver
-    ) external pure {
+    function validateRedeemWithIUpxEth(uint256 assets, address receiver) external pure {
         if (assets == 0) revert Errors.ZeroAmount();
         if (receiver == address(0)) revert Errors.ZeroAddress();
     }
@@ -160,10 +146,7 @@ library InstitutionalPirexEthValidationLogic {
      * @param assets   uint256 The amount of assets to be instantly redeemed.
      * @param receiver address The recipient address for the instantly redeemed assets.
      */
-    function validateInstantRedeemWithIPxEth(
-        uint256 assets,
-        address receiver
-    ) external pure {
+    function validateInstantRedeemWithIPxEth(uint256 assets, address receiver) external pure {
         if (assets == 0) revert Errors.ZeroAmount();
         if (receiver == address(0)) revert Errors.ZeroAddress();
     }
@@ -176,10 +159,11 @@ library InstitutionalPirexEthValidationLogic {
      * @param amounts  uint256[] An array of amounts representing the IUpxEth to be redeemed for each corresponding token ID.
      * @return         uint256   The length of the token IDs array.
      */
-    function validateBulkRedeemWithIUpxEth(
-        uint256[] memory tokenIds,
-        uint256[] memory amounts
-    ) external pure returns (uint256) {
+    function validateBulkRedeemWithIUpxEth(uint256[] memory tokenIds, uint256[] memory amounts)
+        external
+        pure
+        returns (uint256)
+    {
         uint256 tLen = tokenIds.length;
         uint256 aLen = amounts.length;
 
@@ -204,8 +188,9 @@ library InstitutionalPirexEthValidationLogic {
         uint256 depositSize
     ) external view {
         if (amount != depositSize) revert Errors.InvalidAmount();
-        if (status[pubKey] != DataTypes.ValidatorStatus.Withdrawable)
+        if (status[pubKey] != DataTypes.ValidatorStatus.Withdrawable) {
             revert Errors.NotWithdrawable();
+        }
     }
 
     /**
@@ -214,11 +199,12 @@ library InstitutionalPirexEthValidationLogic {
      * @param status mapping The storage mapping for validator status.
      * @param pubKey bytes The public key of the validator to top up the stake for.
      */
-    function validateTopUpStake(
-        mapping(bytes => DataTypes.ValidatorStatus) storage status,
-        bytes calldata pubKey
-    ) external view {
-        if (status[pubKey] != DataTypes.ValidatorStatus.Staking)
+    function validateTopUpStake(mapping(bytes => DataTypes.ValidatorStatus) storage status, bytes calldata pubKey)
+        external
+        view
+    {
+        if (status[pubKey] != DataTypes.ValidatorStatus.Staking) {
             revert Errors.ValidatorNotStaking();
+        }
     }
 }

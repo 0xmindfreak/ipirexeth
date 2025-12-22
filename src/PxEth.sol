@@ -24,10 +24,7 @@ contract PxEth is DineroERC20 {
      * @param  _admin         address  Admin address.
      * @param  _initialDelay  uint48   Delay required to schedule the acceptance of an access control transfer started.
      */
-    constructor(
-        address _admin,
-        uint48 _initialDelay
-    ) DineroERC20("Pirex Ether", "pxETH", 18, _admin, _initialDelay) {}
+    constructor(address _admin, uint48 _initialDelay) DineroERC20("Pirex Ether", "pxETH", 18, _admin, _initialDelay) {}
 
     /**
      * @notice Operator function to approve allowances for specified accounts and amounts.
@@ -36,11 +33,7 @@ contract PxEth is DineroERC20 {
      * @param  _to      address  Account to be approved.
      * @param  _amount  uint256  Amount to be approved.
      */
-    function operatorApprove(
-        address _from,
-        address _to,
-        uint256 _amount
-    ) external onlyRole(OPERATOR_ROLE) {
+    function operatorApprove(address _from, address _to, uint256 _amount) external onlyRole(OPERATOR_ROLE) {
         if (_from == address(0)) revert Errors.ZeroAddress();
         if (_to == address(0)) revert Errors.ZeroAddress();
 

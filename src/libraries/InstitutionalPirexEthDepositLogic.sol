@@ -31,12 +31,7 @@ library InstitutionalPirexEthDepositLogic {
      * @param  deposited       uint256           Amount of ETH deposited.
      * @param  receivedAmount  uint256           Amount of ipxETH minted for the receiver.
      */
-    event Deposit(
-        address indexed caller,
-        address indexed receiver,
-        uint256 deposited,
-        uint256 receivedAmount
-    );
+    event Deposit(address indexed caller, address indexed receiver, uint256 deposited, uint256 receivedAmount);
 
     /**
      * @notice Emitted when a validator is deposited, indicating the addition of a new validator.
@@ -97,23 +92,14 @@ library InstitutionalPirexEthDepositLogic {
 
         // Mint pxETH for the PirexEth contract first
         InstitutionalPirexEthConfigurationLogic.mintPxEth(
-            pirexEthValidatorVars,
-            pirexEthValidatorContracts,
-            address(this),
-            assets
+            pirexEthValidatorVars, pirexEthValidatorContracts, address(this), assets
         );
 
         // Deposit pxETH into the autocompounding vault for apxEth
         // and then wrapping into ipxETH for the user
-        uint256 apxEthShares = pirexEthValidatorContracts.autoPxEth.deposit(
-            assets,
-            address(this)
-        );
+        uint256 apxEthShares = pirexEthValidatorContracts.autoPxEth.deposit(assets, address(this));
 
-        pirexEthValidatorContracts.institutionalPxEth.wrap(
-            receiver,
-            apxEthShares
-        );
+        pirexEthValidatorContracts.institutionalPxEth.wrap(receiver, apxEthShares);
 
         addPendingDeposit(
             pirexEthValidatorVars,
@@ -155,9 +141,7 @@ library InstitutionalPirexEthDepositLogic {
         address beaconChainDepositContract,
         uint256 preDepositAmount
     ) external {
-        InstitutionalPirexEthValidationLogic.validateDepositPrivileged(
-            pirexEthValidatorVars
-        );
+        InstitutionalPirexEthValidationLogic.validateDepositPrivileged(pirexEthValidatorVars);
         deposit(
             pirexEthValidatorVars,
             pirexEthValidatorContracts,
@@ -205,25 +189,16 @@ library InstitutionalPirexEthDepositLogic {
                 revert Errors.NoETHAllowed();
             }
             InstitutionalPirexEthConfigurationLogic.updateBuffer(
-                pirexEthValidatorVars,
-                pirexEthValidatorContracts,
-                burnerAccounts,
-                topUpAmount,
-                $burnerAccounts
+                pirexEthValidatorVars, pirexEthValidatorContracts, burnerAccounts, topUpAmount, $burnerAccounts
             );
         } else if (msg.value != topUpAmount) {
             revert Errors.NoETH();
         }
 
-        (bool success, ) = beaconChainDepositContract.call{value: topUpAmount}(
+        (bool success,) = beaconChainDepositContract.call{value: topUpAmount}(
             abi.encodeCall(
                 IDepositContract.deposit,
-                (
-                    pubKey,
-                    pirexEthValidatorVars.withdrawalCredentials,
-                    signature,
-                    depositDataRoot
-                )
+                (pubKey, pirexEthValidatorVars.withdrawalCredentials, signature, depositDataRoot)
             )
         );
 
@@ -320,31 +295,21 @@ library InstitutionalPirexEthDepositLogic {
         uint256 assets,
         bool allowBeaconDeposit
     ) public {
-        uint256 _remainingBufferSpace = (
-            pirexEthValidatorVars.maxBufferSize > pirexEthValidatorVars.buffer
-                ? pirexEthValidatorVars.maxBufferSize -
-                    pirexEthValidatorVars.buffer
-                : 0
-        );
+        uint256 _remainingBufferSpace =
+            (pirexEthValidatorVars.maxBufferSize > pirexEthValidatorVars.buffer
+                ? pirexEthValidatorVars.maxBufferSize - pirexEthValidatorVars.buffer
+                : 0);
         uint256 _remainingAmount = assets;
 
         if (_remainingBufferSpace != 0) {
-            bool _canBufferSpaceFullyUtilized = _remainingBufferSpace <=
-                _remainingAmount;
-            pirexEthValidatorVars.buffer += _canBufferSpaceFullyUtilized
-                ? _remainingBufferSpace
-                : _remainingAmount;
-            _remainingAmount -= _canBufferSpaceFullyUtilized
-                ? _remainingBufferSpace
-                : _remainingAmount;
+            bool _canBufferSpaceFullyUtilized = _remainingBufferSpace <= _remainingAmount;
+            pirexEthValidatorVars.buffer += _canBufferSpaceFullyUtilized ? _remainingBufferSpace : _remainingAmount;
+            _remainingAmount -= _canBufferSpaceFullyUtilized ? _remainingBufferSpace : _remainingAmount;
         }
 
         pirexEthValidatorVars.pendingDeposit += _remainingAmount;
 
-        if (
-            allowBeaconDeposit &&
-            pirexEthValidatorVars.depositEtherPaused == Constants._NOT_PAUSED
-        ) {
+        if (allowBeaconDeposit && pirexEthValidatorVars.depositEtherPaused == Constants._NOT_PAUSED) {
             // Spin up a validator when possible
             deposit(
                 pirexEthValidatorVars,
@@ -386,14 +351,12 @@ library InstitutionalPirexEthDepositLogic {
         address beaconChainDepositContract,
         uint256 preDepositAmount
     ) public {
-        uint256 remainingCount = pirexEthValidatorVars
-            .maxProcessedValidatorCount;
+        uint256 remainingCount = pirexEthValidatorVars.maxProcessedValidatorCount;
         uint256 _remainingdepositAmount = depositSize - preDepositAmount;
 
         while (
-            initializedValidators.count() != 0 &&
-            pirexEthValidatorVars.pendingDeposit >= _remainingdepositAmount &&
-            remainingCount > 0
+            initializedValidators.count() != 0 && pirexEthValidatorVars.pendingDeposit >= _remainingdepositAmount
+                && remainingCount > 0
         ) {
             DataTypes.ValidatorParams memory validatorParams;
             // Get validator information
@@ -403,20 +366,14 @@ library InstitutionalPirexEthDepositLogic {
                 validatorParams.signature,
                 validatorParams.depositDataRoot,
                 validatorParams.receiver
-            ) = initializedValidators.getNext(
-                pirexEthValidatorVars.withdrawalCredentials
-            );
+            ) = initializedValidators.getNext(pirexEthValidatorVars.withdrawalCredentials);
 
             // Make sure the validator hasn't been deposited into already
             // to prevent sending an extra eth equal to `_remainingdepositAmount`
             // until withdrawals are allowed
-            if (
-                status[validatorParams.pubKey] != DataTypes.ValidatorStatus.None
-            ) revert Errors.NoUsedValidator();
+            if (status[validatorParams.pubKey] != DataTypes.ValidatorStatus.None) revert Errors.NoUsedValidator();
 
-            (bool success, ) = beaconChainDepositContract.call{
-                value: _remainingdepositAmount
-            }(
+            (bool success,) = beaconChainDepositContract.call{value: _remainingdepositAmount}(
                 abi.encodeCall(
                     IDepositContract.deposit,
                     (
@@ -434,22 +391,14 @@ library InstitutionalPirexEthDepositLogic {
 
             if (preDepositAmount != 0) {
                 InstitutionalPirexEthConfigurationLogic.mintPxEth(
-                    pirexEthValidatorVars,
-                    pirexEthValidatorContracts,
-                    address(this),
-                    preDepositAmount
+                    pirexEthValidatorVars, pirexEthValidatorContracts, address(this), preDepositAmount
                 );
 
                 // Deposit pxETH into the autocompounding vault for apxEth
                 // and then wrapping into ipxETH for the user
-                uint256 apxEthShares = pirexEthValidatorContracts
-                    .autoPxEth
-                    .deposit(preDepositAmount, address(this));
+                uint256 apxEthShares = pirexEthValidatorContracts.autoPxEth.deposit(preDepositAmount, address(this));
 
-                pirexEthValidatorContracts.institutionalPxEth.wrap(
-                    validatorParams.receiver,
-                    apxEthShares
-                );
+                pirexEthValidatorContracts.institutionalPxEth.wrap(validatorParams.receiver, apxEthShares);
             }
 
             unchecked {

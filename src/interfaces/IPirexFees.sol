@@ -15,9 +15,5 @@ interface IPirexFees {
      * @param token  address Address of the fee token.
      * @param amount uint256 The amount of the fee token to be distributed.
      */
-    function distributeFees(
-        address from,
-        address token,
-        uint256 amount
-    ) external;
+    function distributeFees(address from, address token, uint256 amount) external;
 }

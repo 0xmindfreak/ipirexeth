@@ -51,12 +51,7 @@ library ValidatorQueue {
      * @param fromIndex  uint256 Index of the first validator.
      * @param toIndex    uint256 Index of the second validator.
      */
-    event ValidatorsSwapped(
-        bytes fromPubKey,
-        bytes toPubKey,
-        uint256 fromIndex,
-        uint256 toIndex
-    );
+    event ValidatorsSwapped(bytes fromPubKey, bytes toPubKey, uint256 fromIndex, uint256 toIndex);
 
     /**
      * @notice Adds a synchronized validator to the FIFO queue, ready for staking.
@@ -87,23 +82,15 @@ library ValidatorQueue {
      * @param fromIndex uint256                  Index of the validator to be swapped.
      * @param toIndex   uint256                  Index of the validator to swap with.
      */
-    function swap(
-        DataTypes.ValidatorDeque storage deque,
-        uint256 fromIndex,
-        uint256 toIndex
-    ) public {
+    function swap(DataTypes.ValidatorDeque storage deque, uint256 fromIndex, uint256 toIndex) public {
         if (fromIndex == toIndex) revert Errors.InvalidIndexRanges();
         if (empty(deque)) revert Errors.ValidatorQueueEmpty();
 
-        int128 fromidx = SafeCast.toInt128(
-            int256(deque._begin) + SafeCast.toInt256(fromIndex)
-        );
+        int128 fromidx = SafeCast.toInt128(int256(deque._begin) + SafeCast.toInt256(fromIndex));
 
         if (fromidx >= deque._end) revert Errors.OutOfBounds();
 
-        int128 toidx = SafeCast.toInt128(
-            int256(deque._begin) + SafeCast.toInt256(toIndex)
-        );
+        int128 toidx = SafeCast.toInt128(int256(deque._begin) + SafeCast.toInt256(toIndex));
 
         if (toidx >= deque._end) revert Errors.OutOfBounds();
 
@@ -115,12 +102,7 @@ library ValidatorQueue {
         deque._validators[toidx] = fromVal;
         deque._validators[fromidx] = toVal;
 
-        emit ValidatorsSwapped(
-            fromVal.pubKey,
-            toVal.pubKey,
-            fromIndex,
-            toIndex
-        );
+        emit ValidatorsSwapped(fromVal.pubKey, toVal.pubKey, fromIndex, toIndex);
     }
 
     /**
@@ -130,12 +112,12 @@ library ValidatorQueue {
      * @param  times     uint256                  Number of pop operations to perform.
      * @return validator DataTypes.Validator      Removed and returned validator.
      */
-    function pop(
-        DataTypes.ValidatorDeque storage deque,
-        uint256 times
-    ) public returns (DataTypes.Validator memory validator) {
+    function pop(DataTypes.ValidatorDeque storage deque, uint256 times)
+        public
+        returns (DataTypes.Validator memory validator)
+    {
         // Loop through and remove validator entries at the end
-        for (uint256 _i; _i < times; ) {
+        for (uint256 _i; _i < times;) {
             if (empty(deque)) revert Errors.ValidatorQueueEmpty();
 
             int128 backIndex;
@@ -159,9 +141,7 @@ library ValidatorQueue {
      * @param deque DataTypes.ValidatorDeque Storage reference to the validator deque.
      * @return      bool                     True if the deque is empty, otherwise false.
      */
-    function empty(
-        DataTypes.ValidatorDeque storage deque
-    ) public view returns (bool) {
+    function empty(DataTypes.ValidatorDeque storage deque) public view returns (bool) {
         return deque._end <= deque._begin;
     }
 
@@ -172,20 +152,18 @@ library ValidatorQueue {
      * @param  removeIndex   uint256                  Index of the validator to remove.
      * @return removedPubKey bytes                    Public key of the removed validator.
      */
-    function removeOrdered(
-        DataTypes.ValidatorDeque storage deque,
-        uint256 removeIndex
-    ) external returns (bytes memory removedPubKey) {
-        int128 idx = SafeCast.toInt128(
-            int256(deque._begin) + SafeCast.toInt256(removeIndex)
-        );
+    function removeOrdered(DataTypes.ValidatorDeque storage deque, uint256 removeIndex)
+        external
+        returns (bytes memory removedPubKey)
+    {
+        int128 idx = SafeCast.toInt128(int256(deque._begin) + SafeCast.toInt256(removeIndex));
 
         if (idx >= deque._end) revert Errors.OutOfBounds();
 
         // Get the pubkey for the validator to remove (for informational purposes)
         removedPubKey = deque._validators[idx].pubKey;
 
-        for (int128 _i = idx; _i < deque._end - 1; ) {
+        for (int128 _i = idx; _i < deque._end - 1;) {
             deque._validators[_i] = deque._validators[_i + 1];
 
             unchecked {
@@ -205,13 +183,11 @@ library ValidatorQueue {
      * @param  removeIndex   uint256                  Index of the validator to remove.
      * @return removedPubkey bytes                    Public key of the removed validator.
      */
-    function removeUnordered(
-        DataTypes.ValidatorDeque storage deque,
-        uint256 removeIndex
-    ) external returns (bytes memory removedPubkey) {
-        int128 idx = SafeCast.toInt128(
-            int256(deque._begin) + SafeCast.toInt256(removeIndex)
-        );
+    function removeUnordered(DataTypes.ValidatorDeque storage deque, uint256 removeIndex)
+        external
+        returns (bytes memory removedPubkey)
+    {
+        int128 idx = SafeCast.toInt128(int256(deque._begin) + SafeCast.toInt256(removeIndex));
 
         if (idx >= deque._end) revert Errors.OutOfBounds();
 
@@ -241,10 +217,7 @@ library ValidatorQueue {
      * @return depositDataRoot         bytes32                   Deposit data root
      * @return receiver                address                   account to receive pxEth
      */
-    function getNext(
-        DataTypes.ValidatorDeque storage deque,
-        bytes memory _withdrawalCredentials
-    )
+    function getNext(DataTypes.ValidatorDeque storage deque, bytes memory _withdrawalCredentials)
         external
         returns (
             bytes memory pubKey,
@@ -284,11 +257,7 @@ library ValidatorQueue {
      * @return depositDataRoot         bytes32                   Deposit data root
      * @return receiver                address                   account to receive pxEth
      */
-    function get(
-        DataTypes.ValidatorDeque storage deque,
-        bytes memory _withdrawalCredentials,
-        uint256 _index
-    )
+    function get(DataTypes.ValidatorDeque storage deque, bytes memory _withdrawalCredentials, uint256 _index)
         external
         view
         returns (
@@ -300,9 +269,7 @@ library ValidatorQueue {
         )
     {
         // int256(deque._begin) is a safe upcast
-        int128 idx = SafeCast.toInt128(
-            int256(deque._begin) + SafeCast.toInt256(_index)
-        );
+        int128 idx = SafeCast.toInt128(int256(deque._begin) + SafeCast.toInt256(_index));
 
         if (idx >= deque._end) revert Errors.OutOfBounds();
 
@@ -335,9 +302,7 @@ library ValidatorQueue {
      * @param deque DataTypes.ValidatorDeque Storage reference to the validator deque.
      * @return      uint256                  Number of validators in the deque.
      */
-    function count(
-        DataTypes.ValidatorDeque storage deque
-    ) public view returns (uint256) {
+    function count(DataTypes.ValidatorDeque storage deque) public view returns (uint256) {
         // The interface preserves the invariant that begin <= end so we assume this will not overflow.
         // We also assume there are at most int256.max items in the queue.
         unchecked {

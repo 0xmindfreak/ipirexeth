@@ -43,11 +43,7 @@ library InstitutionalPirexEthWithdrawLogic {
      * @param  token    address  indexed  Address of the token involved in the emergency withdrawal.
      * @param  amount   uint256           Amount withdrawn in the emergency withdrawal.
      */
-    event EmergencyWithdrawal(
-        address indexed receiver,
-        address indexed token,
-        uint256 amount
-    );
+    event EmergencyWithdrawal(address indexed receiver, address indexed token, uint256 amount);
 
     /**
      * @notice Emitted when a validator is dissolved.
@@ -63,11 +59,7 @@ library InstitutionalPirexEthWithdrawLogic {
      * @param  postFeeAmount  uint256           Amount of pxETH distributed to the receiver after deducting fees.
      * @param  receiver       address  indexed  Address of the receiver of the upxETH.
      */
-    event InitiateRedemption(
-        uint256 assets,
-        uint256 postFeeAmount,
-        address indexed receiver
-    );
+    event InitiateRedemption(uint256 assets, uint256 postFeeAmount, address indexed receiver);
 
     /**
      * @notice Event emitted when pxETH is redeemed for ETH with fees.
@@ -76,11 +68,7 @@ library InstitutionalPirexEthWithdrawLogic {
      * @param  postFeeAmount  uint256           Amount of ETH received by the receiver after deducting fees.
      * @param  _receiver      address  indexed  Address of the receiver of the redeemed ETH.
      */
-    event RedeemWithIPxEth(
-        uint256 assets,
-        uint256 postFeeAmount,
-        address indexed _receiver
-    );
+    event RedeemWithIPxEth(uint256 assets, uint256 postFeeAmount, address indexed _receiver);
 
     /**
      * @notice Event emitted when ETH is redeemed using UpxETH.
@@ -89,11 +77,7 @@ library InstitutionalPirexEthWithdrawLogic {
      * @param  assets    uint256           Amount of ETH redeemed.
      * @param  receiver  address  indexed  Address of the receiver of the redeemed ETH.
      */
-    event RedeemWithIUpxEth(
-        uint256 tokenId,
-        uint256 assets,
-        address indexed receiver
-    );
+    event RedeemWithIUpxEth(uint256 tokenId, uint256 assets, address indexed receiver);
 
     /**
      * @notice Emitted when a validator is slashed.
@@ -103,12 +87,7 @@ library InstitutionalPirexEthWithdrawLogic {
      * @param  releasedAmount  uint256  Amount released from the Beacon chain.
      * @param  penalty         uint256  Penalty amount.
      */
-    event SlashValidator(
-        bytes pubKey,
-        bool useBuffer,
-        uint256 releasedAmount,
-        uint256 penalty
-    );
+    event SlashValidator(bytes pubKey, bool useBuffer, uint256 releasedAmount, uint256 penalty);
 
     /**
      * @notice Executes an emergency withdrawal.
@@ -141,11 +120,8 @@ library InstitutionalPirexEthWithdrawLogic {
         if (token == Constants.ETH) {
             uint256 _buffer = pirexEthValidatorVars.buffer;
             uint256 _pendingDeposit = pirexEthValidatorVars.pendingDeposit;
-            uint256 _outstandingRedemptions = pirexEthValidatorVars
-                .outstandingRedemptions;
-            uint256 _totalEthBalance = _buffer +
-                _pendingDeposit +
-                _outstandingRedemptions;
+            uint256 _outstandingRedemptions = pirexEthValidatorVars.outstandingRedemptions;
+            uint256 _totalEthBalance = _buffer + _pendingDeposit + _outstandingRedemptions;
 
             if (amount > _totalEthBalance) {
                 revert Errors.NotEnoughETH();
@@ -168,9 +144,7 @@ library InstitutionalPirexEthWithdrawLogic {
 
                 _burnAmount = amount >= _buffer ? _buffer : amount;
 
-                if (
-                    _remainingAmount > 0 && _pendingDeposit >= _remainingAmount
-                ) {
+                if (_remainingAmount > 0 && _pendingDeposit >= _remainingAmount) {
                     pirexEthValidatorVars.pendingDeposit -= _remainingAmount;
                     _remainingAmount = 0;
                 } else if (_remainingAmount > 0) {
@@ -178,12 +152,8 @@ library InstitutionalPirexEthWithdrawLogic {
                     pirexEthValidatorVars.pendingDeposit = 0;
                 }
 
-                if (
-                    _remainingAmount > 0 &&
-                    _outstandingRedemptions >= _remainingAmount
-                ) {
-                    pirexEthValidatorVars
-                        .outstandingRedemptions -= _remainingAmount;
+                if (_remainingAmount > 0 && _outstandingRedemptions >= _remainingAmount) {
+                    pirexEthValidatorVars.outstandingRedemptions -= _remainingAmount;
                     _remainingAmount = 0;
                 }
 
@@ -192,15 +162,11 @@ library InstitutionalPirexEthWithdrawLogic {
 
             // burn ipxEth and update Buffer
             InstitutionalPirexEthConfigurationLogic.updateBuffer(
-                pirexEthValidatorVars,
-                pirexEthValidatorContracts,
-                burnerAccounts,
-                _burnAmount,
-                $burnerAccounts
+                pirexEthValidatorVars, pirexEthValidatorContracts, burnerAccounts, _burnAmount, $burnerAccounts
             );
 
             // Handle ETH withdrawal
-            (bool _success, ) = payable(receiver).call{value: amount}("");
+            (bool _success,) = payable(receiver).call{value: amount}("");
             assert(_success);
         } else {
             ERC20(token).safeTransfer(receiver, amount);
@@ -229,10 +195,7 @@ library InstitutionalPirexEthWithdrawLogic {
         address receiver,
         IPirexFees pirexFees
     ) external returns (uint256 postFeeAmount, uint256 feeAmount) {
-        InstitutionalPirexEthValidationLogic.validateInstantRedeemWithIPxEth(
-            assets,
-            receiver
-        );
+        InstitutionalPirexEthValidationLogic.validateInstantRedeemWithIPxEth(assets, receiver);
 
         uint256 _pxEthAmount;
         (_pxEthAmount, postFeeAmount, feeAmount) = redeemPxEth(
@@ -243,22 +206,17 @@ library InstitutionalPirexEthWithdrawLogic {
             pirexEthValidatorContracts.autoPxEth
         );
 
-        if (_pxEthAmount > pirexEthValidatorVars.buffer)
+        if (_pxEthAmount > pirexEthValidatorVars.buffer) {
             revert Errors.NotEnoughBuffer();
+        }
         pirexEthValidatorVars.buffer -= _pxEthAmount;
-        distributeFees(
-            feeAmount,
-            pirexEthValidatorContracts.institutionalPxEth,
-            pirexFees
-        );
+        distributeFees(feeAmount, pirexEthValidatorContracts.institutionalPxEth, pirexFees);
 
         InstitutionalPirexEthConfigurationLogic.burnPxEth(
-            pirexEthValidatorVars,
-            pirexEthValidatorContracts,
-            _pxEthAmount
+            pirexEthValidatorVars, pirexEthValidatorContracts, _pxEthAmount
         );
 
-        (bool _success, ) = payable(receiver).call{value: _pxEthAmount}("");
+        (bool _success,) = payable(receiver).call{value: _pxEthAmount}("");
         assert(_success);
 
         emit RedeemWithIPxEth(assets, _pxEthAmount, receiver);
@@ -285,31 +243,27 @@ library InstitutionalPirexEthWithdrawLogic {
         uint256 assets,
         address receiver
     ) public {
-        InstitutionalPirexEthValidationLogic.validateRedeemWithIUpxEth(
-            assets,
-            receiver
-        );
+        InstitutionalPirexEthValidationLogic.validateRedeemWithIUpxEth(assets, receiver);
 
-        DataTypes.ValidatorStatus _validatorStatus = status[
-            batchIdToValidator[tokenId]
-        ];
+        DataTypes.ValidatorStatus _validatorStatus = status[batchIdToValidator[tokenId]];
 
         if (
-            _validatorStatus != DataTypes.ValidatorStatus.Dissolved &&
-            _validatorStatus != DataTypes.ValidatorStatus.Slashed
+            _validatorStatus != DataTypes.ValidatorStatus.Dissolved
+                && _validatorStatus != DataTypes.ValidatorStatus.Slashed
         ) {
             revert Errors.StatusNotDissolvedOrSlashed();
         }
 
-        if (pirexEthValidatorVars.outstandingRedemptions < assets)
+        if (pirexEthValidatorVars.outstandingRedemptions < assets) {
             revert Errors.NotEnoughETH();
+        }
 
         pirexEthValidatorContracts.iupxEth.burn(msg.sender, tokenId, assets);
 
         pirexEthValidatorVars.outstandingRedemptions -= assets;
 
         emit RedeemWithIUpxEth(tokenId, assets, receiver);
-        (bool _success, ) = payable(receiver).call{value: assets}("");
+        (bool _success,) = payable(receiver).call{value: assets}("");
         assert(_success);
     }
 
@@ -330,12 +284,7 @@ library InstitutionalPirexEthWithdrawLogic {
         uint256 amount,
         uint256 depositSize
     ) external {
-        InstitutionalPirexEthValidationLogic.validateDissolveValidator(
-            status,
-            pubKey,
-            amount,
-            depositSize
-        );
+        InstitutionalPirexEthValidationLogic.validateDissolveValidator(status, pubKey, amount, depositSize);
         status[pubKey] = DataTypes.ValidatorStatus.Dissolved;
         emit DissolveValidator(pubKey);
         pirexEthValidatorVars.outstandingRedemptions += amount;
@@ -366,16 +315,11 @@ library InstitutionalPirexEthWithdrawLogic {
         DataTypes.InitiateRedemptionParams memory initiateRedemptionParams
     ) external returns (uint256 ipxEthPostFeeAmount, uint256 ipxEthFeeAmount) {
         InstitutionalPirexEthValidationLogic.validateInitiateRedemption(
-            initiateRedemptionParams.assets,
-            initiateRedemptionParams.receiver
+            initiateRedemptionParams.assets, initiateRedemptionParams.receiver
         );
 
         uint256 pxEthPostFeeAmount;
-        (
-            pxEthPostFeeAmount,
-            ipxEthPostFeeAmount,
-            ipxEthFeeAmount
-        ) = redeemPxEth(
+        (pxEthPostFeeAmount, ipxEthPostFeeAmount, ipxEthFeeAmount) = redeemPxEth(
             fees,
             DataTypes.Fees.Redemption,
             initiateRedemptionParams.assets,
@@ -391,22 +335,14 @@ library InstitutionalPirexEthWithdrawLogic {
             stakingValidators.count()
         );
 
-        emit InitiateRedemption(
-            pxEthPostFeeAmount,
-            ipxEthPostFeeAmount,
-            initiateRedemptionParams.receiver
-        );
+        emit InitiateRedemption(pxEthPostFeeAmount, ipxEthPostFeeAmount, initiateRedemptionParams.receiver);
 
         InstitutionalPirexEthConfigurationLogic.burnPxEth(
-            pirexEthValidatorVars,
-            pirexEthValidatorContracts,
-            pxEthPostFeeAmount
+            pirexEthValidatorVars, pirexEthValidatorContracts, pxEthPostFeeAmount
         );
 
         distributeFees(
-            ipxEthFeeAmount,
-            pirexEthValidatorContracts.institutionalPxEth,
-            initiateRedemptionParams.pirexFees
+            ipxEthFeeAmount, pirexEthValidatorContracts.institutionalPxEth, initiateRedemptionParams.pirexFees
         );
 
         initiateRedemption(
@@ -431,8 +367,7 @@ library InstitutionalPirexEthWithdrawLogic {
         uint256[] memory amounts,
         address receiver
     ) external {
-        uint256 _tLen = InstitutionalPirexEthValidationLogic
-            .validateBulkRedeemWithIUpxEth(tokenIds, amounts);
+        uint256 _tLen = InstitutionalPirexEthValidationLogic.validateBulkRedeemWithIUpxEth(tokenIds, amounts);
 
         for (uint256 i; i < _tLen; ++i) {
             executeRedeemWithIUpxEth(
@@ -478,44 +413,30 @@ library InstitutionalPirexEthWithdrawLogic {
         pirexEthValidatorVars.pendingWithdrawal += pxEthAmount;
 
         while (pirexEthValidatorVars.pendingWithdrawal / depositSize != 0) {
-            uint256 _allocationPossible = depositSize +
-                pxEthAmount -
-                pirexEthValidatorVars.pendingWithdrawal;
+            uint256 _allocationPossible = depositSize + pxEthAmount - pirexEthValidatorVars.pendingWithdrawal;
 
-            pirexEthValidatorContracts.iupxEth.mint(
-                receiver,
-                pirexEthValidatorVars.batchId,
-                _allocationPossible,
-                ""
-            );
+            pirexEthValidatorContracts.iupxEth.mint(receiver, pirexEthValidatorVars.batchId, _allocationPossible, "");
 
-            (bytes memory _pubKey, , , , ) = stakingValidators.getNext(
-                pirexEthValidatorVars.withdrawalCredentials
-            );
+            (bytes memory _pubKey,,,,) = stakingValidators.getNext(pirexEthValidatorVars.withdrawalCredentials);
 
             pirexEthValidatorVars.pendingWithdrawal -= depositSize;
             pxEthAmount -= _allocationPossible;
 
-            pirexEthValidatorContracts.oracleAdapter.requestVoluntaryExit(
-                _pubKey
-            );
+            pirexEthValidatorContracts.oracleAdapter.requestVoluntaryExit(_pubKey);
 
             batchIdToValidator[pirexEthValidatorVars.batchId++] = _pubKey;
             status[_pubKey] = DataTypes.ValidatorStatus.Withdrawable;
         }
 
-        if (shouldTriggerValidatorExit && pxEthAmount > 0)
+        if (shouldTriggerValidatorExit && pxEthAmount > 0) {
             revert Errors.NoPartialInitiateRedemption();
+        }
 
         if (pxEthAmount > 0) {
-            if (stakingValidators.count() == 0)
+            if (stakingValidators.count() == 0) {
                 revert Errors.NoValidatorsLeft();
-            pirexEthValidatorContracts.iupxEth.mint(
-                receiver,
-                pirexEthValidatorVars.batchId,
-                pxEthAmount,
-                ""
-            );
+            }
+            pirexEthValidatorContracts.iupxEth.mint(receiver, pirexEthValidatorVars.batchId, pxEthAmount, "");
         }
     }
 
@@ -540,39 +461,18 @@ library InstitutionalPirexEthWithdrawLogic {
         uint256 ipxEthAmount,
         WrappedToken institutionalPxEth,
         AutoPxEth autoPxEth
-    )
-        public
-        returns (
-            uint256 pxEthPostFeeAmount,
-            uint256 ipxEthPostFeeAmount,
-            uint256 ipxEthFeeAmount
-        )
-    {
-        institutionalPxEth.transferFrom(
-            msg.sender,
-            address(this),
-            ipxEthAmount
-        );
+    ) public returns (uint256 pxEthPostFeeAmount, uint256 ipxEthPostFeeAmount, uint256 ipxEthFeeAmount) {
+        institutionalPxEth.transferFrom(msg.sender, address(this), ipxEthAmount);
 
         // Get the pxETH amounts for the receiver and the protocol (fees)
-        (
-            ipxEthPostFeeAmount,
-            ipxEthFeeAmount
-        ) = InstitutionalPirexEthGenericLogic.computeAssetAmounts(
-            fees,
-            feeType,
-            ipxEthAmount
-        );
+        (ipxEthPostFeeAmount, ipxEthFeeAmount) =
+            InstitutionalPirexEthGenericLogic.computeAssetAmounts(fees, feeType, ipxEthAmount);
 
         // unwrap ipxEth for apxEth
         institutionalPxEth.unwrap(address(this), ipxEthPostFeeAmount);
 
         // The apxETH amount is calculated as per apxETH-ETH ratio during current block
-        pxEthPostFeeAmount = autoPxEth.redeem(
-            ipxEthPostFeeAmount,
-            address(this),
-            address(this)
-        );
+        pxEthPostFeeAmount = autoPxEth.redeem(ipxEthPostFeeAmount, address(this), address(this));
     }
 
     /**
@@ -582,25 +482,13 @@ library InstitutionalPirexEthWithdrawLogic {
      * @param institutionalPxEth WrappedToken Institutional PxEth token address
      * @param pirexFees          IPirexFees   PirexFees contract address
      */
-    function distributeFees(
-        uint256 feeAmount,
-        WrappedToken institutionalPxEth,
-        IPirexFees pirexFees
-    ) public {
+    function distributeFees(uint256 feeAmount, WrappedToken institutionalPxEth, IPirexFees pirexFees) public {
         if (feeAmount != 0) {
             // Allow PirexFees to distribute fees directly
-            institutionalPxEth.operatorApprove(
-                address(this),
-                address(pirexFees),
-                feeAmount
-            );
+            institutionalPxEth.operatorApprove(address(this), address(pirexFees), feeAmount);
 
             // Distribute fees
-            pirexFees.distributeFees(
-                address(this),
-                address(institutionalPxEth),
-                feeAmount
-            );
+            pirexFees.distributeFees(address(this), address(institutionalPxEth), feeAmount);
         }
     }
 
@@ -623,13 +511,14 @@ library InstitutionalPirexEthWithdrawLogic {
         bool shouldTriggerValidatorExit,
         uint256 stakingValidatorCount
     ) public pure {
-        uint256 _requiredValidators = (pendingWithdrawal + postFeeAmount) /
-            depositSize;
+        uint256 _requiredValidators = (pendingWithdrawal + postFeeAmount) / depositSize;
 
-        if (shouldTriggerValidatorExit && _requiredValidators == 0)
+        if (shouldTriggerValidatorExit && _requiredValidators == 0) {
             revert Errors.NoValidatorExit();
+        }
 
-        if (_requiredValidators > stakingValidatorCount)
+        if (_requiredValidators > stakingValidatorCount) {
             revert Errors.NotEnoughValidators();
+        }
     }
 }

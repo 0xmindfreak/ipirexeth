@@ -126,9 +126,7 @@ library InstitutionalPirexEthConfigurationLogic {
         DataTypes.Contract _contract,
         address contractAddress
     ) external {
-        InstitutionalPirexEthValidationLogic.validateSetContract(
-            contractAddress
-        );
+        InstitutionalPirexEthValidationLogic.validateSetContract(contractAddress);
 
         emit SetContract(_contract, contractAddress);
 
@@ -138,9 +136,7 @@ library InstitutionalPirexEthConfigurationLogic {
             pirexEthValidatorContracts.pxEth = PxEth(contractAddress);
         } else if (_contract == DataTypes.Contract.AutoPxEth) {
             ERC20 pxEthERC20 = ERC20(address(pirexEthValidatorContracts.pxEth));
-            address oldAutoPxEth = address(
-                pirexEthValidatorContracts.autoPxEth
-            );
+            address oldAutoPxEth = address(pirexEthValidatorContracts.autoPxEth);
 
             if (oldAutoPxEth != address(0)) {
                 pxEthERC20.safeApprove(oldAutoPxEth, 0);
@@ -150,39 +146,22 @@ library InstitutionalPirexEthConfigurationLogic {
 
             pxEthERC20.safeApprove(address(contractAddress), type(uint256).max);
         } else if (_contract == DataTypes.Contract.InstitutionalPxEth) {
-            ERC20 apxEthERC20 = ERC20(
-                address(pirexEthValidatorContracts.autoPxEth)
-            );
-            address oldWrapper = address(
-                pirexEthValidatorContracts.institutionalPxEth
-            );
+            ERC20 apxEthERC20 = ERC20(address(pirexEthValidatorContracts.autoPxEth));
+            address oldWrapper = address(pirexEthValidatorContracts.institutionalPxEth);
 
             if (oldWrapper != address(0)) {
                 apxEthERC20.safeApprove(oldWrapper, 0);
             }
 
-            pirexEthValidatorContracts.institutionalPxEth = WrappedToken(
-                contractAddress
-            );
-            apxEthERC20.safeApprove(
-                address(pirexEthValidatorContracts.institutionalPxEth),
-                type(uint256).max
-            );
+            pirexEthValidatorContracts.institutionalPxEth = WrappedToken(contractAddress);
+            apxEthERC20.safeApprove(address(pirexEthValidatorContracts.institutionalPxEth), type(uint256).max);
         } else if (_contract == DataTypes.Contract.OracleAdapter) {
-            pirexEthValidatorContracts.oracleAdapter = IOracleAdapter(
-                contractAddress
-            );
+            pirexEthValidatorContracts.oracleAdapter = IOracleAdapter(contractAddress);
         } else if (_contract == DataTypes.Contract.RewardRecipient) {
             pirexEthValidatorContracts.rewardRecipient = contractAddress;
-            pirexEthValidatorVars.withdrawalCredentials = abi.encodePacked(
-                bytes1(0x01),
-                bytes11(0x0),
-                contractAddress
-            );
+            pirexEthValidatorVars.withdrawalCredentials = abi.encodePacked(bytes1(0x01), bytes11(0x0), contractAddress);
 
-            emit SetWithdrawCredentials(
-                pirexEthValidatorVars.withdrawalCredentials
-            );
+            emit SetWithdrawCredentials(pirexEthValidatorVars.withdrawalCredentials);
         } else {
             revert Errors.UnrecognisedContract();
         }
@@ -216,8 +195,7 @@ library InstitutionalPirexEthConfigurationLogic {
         DataTypes.PirexEthValidatorVars storage pirexEthValidatorVars,
         uint256 count
     ) external {
-        InstitutionalPirexEthValidationLogic
-            .validateSetMaxProcessedValidatorCount(count);
+        InstitutionalPirexEthValidationLogic.validateSetMaxProcessedValidatorCount(count);
         emit SetMaxProcessedValidatorCount(count);
         pirexEthValidatorVars.maxProcessedValidatorCount = count;
     }
@@ -265,11 +243,8 @@ library InstitutionalPirexEthConfigurationLogic {
      * @dev    Function to pause / unpause eth deposit.
      * @param  pirexEthValidatorVars DataTypes.PirexEthValidatorVars Variables storage structure
      */
-    function executeTogglePauseDepositEther(
-        DataTypes.PirexEthValidatorVars storage pirexEthValidatorVars
-    ) external {
-        pirexEthValidatorVars.depositEtherPaused = pirexEthValidatorVars
-            .depositEtherPaused == Constants._NOT_PAUSED
+    function executeTogglePauseDepositEther(DataTypes.PirexEthValidatorVars storage pirexEthValidatorVars) external {
+        pirexEthValidatorVars.depositEtherPaused = pirexEthValidatorVars.depositEtherPaused == Constants._NOT_PAUSED
             ? Constants._PAUSED
             : Constants._NOT_PAUSED;
 
@@ -281,13 +256,9 @@ library InstitutionalPirexEthConfigurationLogic {
      * @dev    This function allows an entity to toggle the contract's pause state.
      * @param  pirexEthValidatorVars DataTypes.PirexEthValidatorVars Variables storage structure
      */
-    function executeTogglePauseState(
-        DataTypes.PirexEthValidatorVars storage pirexEthValidatorVars
-    ) external {
-        pirexEthValidatorVars.paused = pirexEthValidatorVars.paused ==
-            Constants._PAUSED
-            ? Constants._NOT_PAUSED
-            : Constants._PAUSED;
+    function executeTogglePauseState(DataTypes.PirexEthValidatorVars storage pirexEthValidatorVars) external {
+        pirexEthValidatorVars.paused =
+            pirexEthValidatorVars.paused == Constants._PAUSED ? Constants._NOT_PAUSED : Constants._PAUSED;
 
         emit SetPauseState(msg.sender, pirexEthValidatorVars.paused);
     }
@@ -306,7 +277,7 @@ library InstitutionalPirexEthConfigurationLogic {
     ) external {
         uint256 _len = accounts.length;
 
-        for (uint256 _i; _i < _len; ) {
+        for (uint256 _i; _i < _len;) {
             address account = accounts[_i];
 
             burnerAccounts[account] = state;
@@ -380,13 +351,7 @@ library InstitutionalPirexEthConfigurationLogic {
             revert Errors.NotEnoughBuffer();
         }
         pirexEthValidatorVars.buffer -= amount;
-        batchBurnPxEth(
-            pirexEthValidatorVars,
-            pirexEthValidatorContracts,
-            burnerAccounts,
-            amount,
-            $burnerAccounts
-        );
+        batchBurnPxEth(pirexEthValidatorVars, pirexEthValidatorContracts, burnerAccounts, amount, $burnerAccounts);
     }
 
     /**
@@ -408,37 +373,23 @@ library InstitutionalPirexEthConfigurationLogic {
     ) public {
         uint256 _len = $burnerAccounts.length;
 
-        ERC20 _ipxEthERC20 = ERC20(
-            address(pirexEthValidatorContracts.institutionalPxEth)
-        );
+        ERC20 _ipxEthERC20 = ERC20(address(pirexEthValidatorContracts.institutionalPxEth));
 
-        for (uint256 _i; _i < _len; ) {
-            if (!burnerAccounts[$burnerAccounts[_i].account])
+        for (uint256 _i; _i < _len;) {
+            if (!burnerAccounts[$burnerAccounts[_i].account]) {
                 revert Errors.AccountNotApproved();
+            }
 
-            uint256 _apxEthShares = pirexEthValidatorContracts
-                .autoPxEth
-                .previewWithdraw($burnerAccounts[_i].amount);
+            uint256 _apxEthShares = pirexEthValidatorContracts.autoPxEth.previewWithdraw($burnerAccounts[_i].amount);
 
-            _ipxEthERC20.safeTransferFrom(
-                $burnerAccounts[_i].account,
-                address(this),
-                _apxEthShares
-            );
-            pirexEthValidatorContracts.institutionalPxEth.unwrap(
-                address(this),
-                _apxEthShares
-            );
+            _ipxEthERC20.safeTransferFrom($burnerAccounts[_i].account, address(this), _apxEthShares);
+            pirexEthValidatorContracts.institutionalPxEth.unwrap(address(this), _apxEthShares);
             unchecked {
                 ++_i;
             }
         }
 
-        pirexEthValidatorContracts.autoPxEth.withdraw(
-            amount,
-            address(this),
-            address(this)
-        );
+        pirexEthValidatorContracts.autoPxEth.withdraw(amount, address(this), address(this));
 
         burnPxEth(pirexEthValidatorVars, pirexEthValidatorContracts, amount);
     }
@@ -454,15 +405,11 @@ library InstitutionalPirexEthConfigurationLogic {
         DataTypes.PirexEthValidatorContracts storage pirexEthValidatorContracts
     ) internal {
         pirexEthValidatorVars.maxBufferSize =
-            (pirexEthValidatorContracts.pxEth.totalSupply() *
-                pirexEthValidatorVars.maxBufferSizePct) /
-            Constants.DENOMINATOR;
+            (pirexEthValidatorContracts.pxEth.totalSupply() * pirexEthValidatorVars.maxBufferSizePct)
+                / Constants.DENOMINATOR;
         emit UpdateMaxBufferSize(pirexEthValidatorVars.maxBufferSize);
-        if (
-            pirexEthValidatorVars.buffer > pirexEthValidatorVars.maxBufferSize
-        ) {
-            uint256 _excessBuffer = pirexEthValidatorVars.buffer -
-                pirexEthValidatorVars.maxBufferSize;
+        if (pirexEthValidatorVars.buffer > pirexEthValidatorVars.maxBufferSize) {
+            uint256 _excessBuffer = pirexEthValidatorVars.buffer - pirexEthValidatorVars.maxBufferSize;
             pirexEthValidatorVars.buffer = pirexEthValidatorVars.maxBufferSize;
             pirexEthValidatorVars.pendingDeposit += _excessBuffer;
         }

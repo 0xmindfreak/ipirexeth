@@ -20,11 +20,11 @@ library InstitutionalPirexEthGenericLogic {
      * @return  postFeeAmount  uint256         Post-fee asset amount (for mint/burn/claim/etc.).
      * @return  feeAmount      uint256         Fee amount.
      */
-    function computeAssetAmounts(
-        mapping(DataTypes.Fees => uint32) storage fees,
-        DataTypes.Fees f,
-        uint256 assets
-    ) public view returns (uint256 postFeeAmount, uint256 feeAmount) {
+    function computeAssetAmounts(mapping(DataTypes.Fees => uint32) storage fees, DataTypes.Fees f, uint256 assets)
+        public
+        view
+        returns (uint256 postFeeAmount, uint256 feeAmount)
+    {
         feeAmount = (assets * fees[f]) / Constants.DENOMINATOR;
         postFeeAmount = assets - feeAmount;
     }

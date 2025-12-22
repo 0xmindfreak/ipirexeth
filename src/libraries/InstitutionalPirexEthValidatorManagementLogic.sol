@@ -33,14 +33,12 @@ library InstitutionalPirexEthValidatorManagementLogic {
         DataTypes.Validator[] memory validators
     ) external {
         uint256 _arrayLength = validators.length;
-        for (uint256 _i; _i < _arrayLength; ) {
-            if (status[validators[_i].pubKey] != DataTypes.ValidatorStatus.None)
+        for (uint256 _i; _i < _arrayLength;) {
+            if (status[validators[_i].pubKey] != DataTypes.ValidatorStatus.None) {
                 revert Errors.NoUsedValidator();
+            }
 
-            initializedValidators.add(
-                validators[_i],
-                pirexEthValidatorVars.withdrawalCredentials
-            );
+            initializedValidators.add(validators[_i], pirexEthValidatorVars.withdrawalCredentials);
 
             unchecked {
                 ++_i;

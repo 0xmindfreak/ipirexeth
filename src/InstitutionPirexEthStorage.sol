@@ -18,7 +18,7 @@ abstract contract InstitutionPirexEthStorage is IPirexEth {
      *      It is left unused but reserved to accommodate potential modifications without affecting existing storage variables.
      */
     uint256[50] private ______gap;
-    
+
     /**
      * @notice Storage layout for the PirexEthValidatorVars struct.
      * @dev This struct holds the storage variables for PirexEthValidators related to validator variables.

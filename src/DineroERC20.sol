@@ -2,7 +2,9 @@
 pragma solidity 0.8.25;
 
 import {ERC20} from "solmate/tokens/ERC20.sol";
-import {AccessControlDefaultAdminRules} from "openzeppelin-contracts/contracts/access/extensions/AccessControlDefaultAdminRules.sol";
+import {
+    AccessControlDefaultAdminRules
+} from "openzeppelin-contracts/contracts/access/extensions/AccessControlDefaultAdminRules.sol";
 import {Errors} from "./libraries/Errors.sol";
 
 /**
@@ -31,13 +33,7 @@ contract DineroERC20 is ERC20, AccessControlDefaultAdminRules {
      * @param _initialDelay  uint48   Delay required to schedule the acceptance
      *                                of an access control transfer started.
      */
-    constructor(
-        string memory _name,
-        string memory _symbol,
-        uint8 _decimals,
-        address _admin,
-        uint48 _initialDelay
-    )
+    constructor(string memory _name, string memory _symbol, uint8 _decimals, address _admin, uint48 _initialDelay)
         AccessControlDefaultAdminRules(_initialDelay, _admin)
         ERC20(_name, _symbol, _decimals)
     {
@@ -65,10 +61,7 @@ contract DineroERC20 is ERC20, AccessControlDefaultAdminRules {
      * @param _from    address  Address to burn tokens from.
      * @param _amount  uint256  Amount of tokens to burn.
      */
-    function burn(
-        address _from,
-        uint256 _amount
-    ) external onlyRole(BURNER_ROLE) {
+    function burn(address _from, uint256 _amount) external onlyRole(BURNER_ROLE) {
         if (_from == address(0)) revert Errors.ZeroAddress();
         if (_amount == 0) revert Errors.ZeroAmount();
 

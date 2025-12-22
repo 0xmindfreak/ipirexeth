@@ -41,8 +41,9 @@ contract InstitutionalPirexEth is InstitutionalPirexEthValidators {
      * @dev Use this modifier to check if the contract is not currently paused before allowing function execution.
      */
     modifier whenNotPaused() {
-        if (pirexEthValidatorVars.paused == Constants._PAUSED)
+        if (pirexEthValidatorVars.paused == Constants._PAUSED) {
             revert Errors.Paused();
+        }
         _;
     }
 
@@ -59,13 +60,7 @@ contract InstitutionalPirexEth is InstitutionalPirexEthValidators {
         uint256 _depositSize,
         uint256 _preDepositAmount,
         address _pirexFees
-    )
-        InstitutionalPirexEthValidators(
-            _beaconChainDepositContract,
-            _depositSize,
-            _preDepositAmount
-        )
-    {
+    ) InstitutionalPirexEthValidators(_beaconChainDepositContract, _depositSize, _preDepositAmount) {
         if (_pirexFees == address(0)) revert Errors.ZeroAddress();
         pirexFees = IPirexFees(_pirexFees);
         _disableInitializers();
@@ -79,12 +74,11 @@ contract InstitutionalPirexEth is InstitutionalPirexEthValidators {
      * @param _iupxEth             address The address of the IuPxEth contract.
      * @param _initialDelay        uint48  The initial delay value.
      */
-    function initialize(
-        address _pxEth,
-        address _initialDefaultAdmin,
-        address _iupxEth,
-        uint48 _initialDelay
-    ) public override initializer {
+    function initialize(address _pxEth, address _initialDefaultAdmin, address _iupxEth, uint48 _initialDelay)
+        public
+        override
+        initializer
+    {
         super.initialize(_pxEth, _initialDefaultAdmin, _iupxEth, _initialDelay);
         maxFees[DataTypes.Fees.Redemption] = 200_000;
         maxFees[DataTypes.Fees.InstantRedemption] = 200_000;
@@ -101,16 +95,8 @@ contract InstitutionalPirexEth is InstitutionalPirexEthValidators {
      * @param  f    DataTypes.Fees  Fee
      * @param  fee  uint32          Fee amount
      */
-    function setFee(
-        DataTypes.Fees f,
-        uint32 fee
-    ) external onlyRole(Constants.GOVERNANCE_ROLE) {
-        InstitutionalPirexEthConfigurationLogic.executeSetFee(
-            maxFees,
-            fees,
-            f,
-            fee
-        );
+    function setFee(DataTypes.Fees f, uint32 fee) external onlyRole(Constants.GOVERNANCE_ROLE) {
+        InstitutionalPirexEthConfigurationLogic.executeSetFee(maxFees, fees, f, fee);
     }
 
     /**
@@ -119,16 +105,8 @@ contract InstitutionalPirexEth is InstitutionalPirexEthValidators {
      * @param  f       DataTypes.Fees  Fee
      * @param  maxFee  uint32          Max fee amount
      */
-    function setMaxFee(
-        DataTypes.Fees f,
-        uint32 maxFee
-    ) external onlyRole(Constants.GOVERNANCE_ROLE) {
-        InstitutionalPirexEthConfigurationLogic.executeSetMaxFee(
-            maxFees,
-            fees,
-            f,
-            maxFee
-        );
+    function setMaxFee(DataTypes.Fees f, uint32 maxFee) external onlyRole(Constants.GOVERNANCE_ROLE) {
+        InstitutionalPirexEthConfigurationLogic.executeSetMaxFee(maxFees, fees, f, maxFee);
     }
 
     /**
@@ -136,9 +114,7 @@ contract InstitutionalPirexEth is InstitutionalPirexEthValidators {
      * @dev    This function allows an entity with the GOVERNANCE_ROLE to toggle the contract's pause state.
      */
     function togglePauseState() external onlyRole(Constants.GOVERNANCE_ROLE) {
-        InstitutionalPirexEthConfigurationLogic.executeTogglePauseState(
-            pirexEthValidatorVars
-        );
+        InstitutionalPirexEthConfigurationLogic.executeTogglePauseState(pirexEthValidatorVars);
     }
 
     /**
@@ -156,13 +132,7 @@ contract InstitutionalPirexEth is InstitutionalPirexEthValidators {
         DataTypes.BurnerAccount[] calldata _burnerAccounts
     ) external onlyRole(Constants.GOVERNANCE_ROLE) onlyWhenDepositEtherPaused {
         InstitutionalPirexEthWithdrawLogic.executeEmergencyWithdraw(
-            pirexEthValidatorVars,
-            pirexEthValidatorContracts,
-            amount,
-            token,
-            receiver,
-            burnerAccounts,
-            _burnerAccounts
+            pirexEthValidatorVars, pirexEthValidatorContracts, amount, token, receiver, burnerAccounts, _burnerAccounts
         );
     }
 
@@ -182,10 +152,7 @@ contract InstitutionalPirexEth is InstitutionalPirexEthValidators {
      * @param  _allowBeaconDeposit bool     Allow deposit to beacon chain deposit contract
      * @return amount              uint256  ipxETH minted for the receiver
      */
-    function deposit(
-        address _receiver,
-        bool _allowBeaconDeposit
-    )
+    function deposit(address _receiver, bool _allowBeaconDeposit)
         external
         payable
         whenNotPaused
@@ -217,33 +184,28 @@ contract InstitutionalPirexEth is InstitutionalPirexEthValidators {
      * @return postFeeAmount                uint256  pxETH burnt for the receiver.
      * @return feeAmount                    uint256  pxETH distributed as fees.
      */
-    function initiateRedemption(
-        uint256 _assets,
-        address _receiver,
-        bool _shouldTriggerValidatorExit
-    )
+    function initiateRedemption(uint256 _assets, address _receiver, bool _shouldTriggerValidatorExit)
         external
         override
         whenNotPaused
         nonReentrant
         returns (uint256 postFeeAmount, uint256 feeAmount)
     {
-        (postFeeAmount, feeAmount) = InstitutionalPirexEthWithdrawLogic
-            .executeInitiateRedemption(
-                fees,
-                pirexEthValidatorVars,
-                pirexEthValidatorContracts,
-                _stakingValidators,
-                batchIdToValidator,
-                status,
-                DataTypes.InitiateRedemptionParams({
-                    shouldTriggerValidatorExit: _shouldTriggerValidatorExit,
-                    pirexFees: pirexFees,
-                    receiver: _receiver,
-                    depositSize: DEPOSIT_SIZE,
-                    assets: _assets
-                })
-            );
+        (postFeeAmount, feeAmount) = InstitutionalPirexEthWithdrawLogic.executeInitiateRedemption(
+            fees,
+            pirexEthValidatorVars,
+            pirexEthValidatorContracts,
+            _stakingValidators,
+            batchIdToValidator,
+            status,
+            DataTypes.InitiateRedemptionParams({
+                shouldTriggerValidatorExit: _shouldTriggerValidatorExit,
+                pirexFees: pirexFees,
+                receiver: _receiver,
+                depositSize: DEPOSIT_SIZE,
+                assets: _assets
+            })
+        );
     }
 
     /**
@@ -255,11 +217,11 @@ contract InstitutionalPirexEth is InstitutionalPirexEthValidators {
      * @param  _amounts   uint256[]  Amounts of ETH to redeem for each identifier
      * @param  _receiver  address    Address of the ETH receiver
      */
-    function bulkRedeemWithIUpxEth(
-        uint256[] calldata _tokenIds,
-        uint256[] calldata _amounts,
-        address _receiver
-    ) external whenNotPaused nonReentrant {
+    function bulkRedeemWithIUpxEth(uint256[] calldata _tokenIds, uint256[] calldata _amounts, address _receiver)
+        external
+        whenNotPaused
+        nonReentrant
+    {
         InstitutionalPirexEthWithdrawLogic.executeBulkRedeemWithIUpxEth(
             status,
             batchIdToValidator,
@@ -280,19 +242,13 @@ contract InstitutionalPirexEth is InstitutionalPirexEthValidators {
      * @param  _assets   uint256  Amount of ETH to redeem
      * @param  _receiver  address  Address of the ETH receiver
      */
-    function redeemWithIUpxEth(
-        uint256 _tokenId,
-        uint256 _assets,
-        address _receiver
-    ) external whenNotPaused nonReentrant {
+    function redeemWithIUpxEth(uint256 _tokenId, uint256 _assets, address _receiver)
+        external
+        whenNotPaused
+        nonReentrant
+    {
         InstitutionalPirexEthWithdrawLogic.executeRedeemWithIUpxEth(
-            status,
-            batchIdToValidator,
-            pirexEthValidatorVars,
-            pirexEthValidatorContracts,
-            _tokenId,
-            _assets,
-            _receiver
+            status, batchIdToValidator, pirexEthValidatorVars, pirexEthValidatorContracts, _tokenId, _assets, _receiver
         );
     }
 
@@ -304,23 +260,14 @@ contract InstitutionalPirexEth is InstitutionalPirexEthValidators {
      * @return postFeeAmount  uint256   Post-fee amount for the receiver.
      * @return feeAmount      uinit256  Fee amount sent to the PirexFees.
      */
-    function instantRedeemWithIPxEth(
-        uint256 _assets,
-        address _receiver
-    )
+    function instantRedeemWithIPxEth(uint256 _assets, address _receiver)
         external
         whenNotPaused
         nonReentrant
         returns (uint256 postFeeAmount, uint256 feeAmount)
     {
-        (postFeeAmount, feeAmount) = InstitutionalPirexEthWithdrawLogic
-            .instantRedeemWithIPxEth(
-                fees,
-                pirexEthValidatorContracts,
-                pirexEthValidatorVars,
-                _assets,
-                _receiver,
-                pirexFees
-            );
+        (postFeeAmount, feeAmount) = InstitutionalPirexEthWithdrawLogic.instantRedeemWithIPxEth(
+            fees, pirexEthValidatorContracts, pirexEthValidatorVars, _assets, _receiver, pirexFees
+        );
     }
 }

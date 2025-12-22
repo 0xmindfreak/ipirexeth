@@ -3,15 +3,21 @@ pragma solidity 0.8.25;
 
 import {ERC20} from "solmate/tokens/ERC20.sol";
 import {SafeTransferLib} from "solmate/utils/SafeTransferLib.sol";
-import {ReentrancyGuardUpgradeable} from "openzeppelin-contracts-upgradeable/contracts/utils/ReentrancyGuardUpgradeable.sol";
-import {AccessControlDefaultAdminRulesUpgradeable} from "openzeppelin-contracts-upgradeable/contracts/access/extensions/AccessControlDefaultAdminRulesUpgradeable.sol";
+import {
+    ReentrancyGuardUpgradeable
+} from "openzeppelin-contracts-upgradeable/contracts/utils/ReentrancyGuardUpgradeable.sol";
+import {
+    AccessControlDefaultAdminRulesUpgradeable
+} from "openzeppelin-contracts-upgradeable/contracts/access/extensions/AccessControlDefaultAdminRulesUpgradeable.sol";
 import {UpxEth} from "./tokens/UpxEth.sol";
 import {Errors} from "./libraries/Errors.sol";
 import {DataTypes} from "./libraries/DataTypes.sol";
 import {InstitutionalPirexEthWithdrawLogic} from "./libraries/InstitutionalPirexEthWithdrawLogic.sol";
 import {InstitutionalPirexEthConfigurationLogic} from "./libraries/InstitutionalPirexEthConfigurationLogic.sol";
 import {InstitutionalPirexEthDepositLogic} from "./libraries/InstitutionalPirexEthDepositLogic.sol";
-import {InstitutionalPirexEthValidatorManagementLogic} from "./libraries/InstitutionalPirexEthValidatorManagementLogic.sol";
+import {
+    InstitutionalPirexEthValidatorManagementLogic
+} from "./libraries/InstitutionalPirexEthValidatorManagementLogic.sol";
 import {Constants} from "./libraries/Constants.sol";
 import {ValidatorQueue} from "./libraries/ValidatorQueue.sol";
 import {PxEth} from "./PxEth.sol";
@@ -73,12 +79,7 @@ abstract contract InstitutionalPirexEthValidators is
      * @param  releasedAmount  uint256  Amount released from the Beacon chain.
      * @param  penalty         uint256  Penalty amount.
      */
-    event SlashValidator(
-        bytes pubKey,
-        bool useBuffer,
-        uint256 releasedAmount,
-        uint256 penalty
-    );
+    event SlashValidator(bytes pubKey, bool useBuffer, uint256 releasedAmount, uint256 penalty);
 
     // Modifiers
     /**
@@ -86,8 +87,9 @@ abstract contract InstitutionalPirexEthValidators is
      *      are intended for the designated recipient of rewards.
      */
     modifier onlyRewardRecipient() {
-        if (msg.sender != pirexEthValidatorContracts.rewardRecipient)
+        if (msg.sender != pirexEthValidatorContracts.rewardRecipient) {
             revert Errors.NotRewardRecipient();
+        }
         _;
     }
 
@@ -96,8 +98,9 @@ abstract contract InstitutionalPirexEthValidators is
      *      callable when depositing Ether is in a paused state.
      */
     modifier onlyWhenDepositEtherPaused() {
-        if (pirexEthValidatorVars.depositEtherPaused == Constants._NOT_PAUSED)
+        if (pirexEthValidatorVars.depositEtherPaused == Constants._NOT_PAUSED) {
             revert Errors.DepositingEtherNotPaused();
+        }
         _;
     }
 
@@ -112,20 +115,16 @@ abstract contract InstitutionalPirexEthValidators is
      * @param  _depositSize                uint256  Amount of ETH to stake
      * @param  _preDepositAmount           uint256  Amount of ETH for pre-deposit
      */
-    constructor(
-        address _beaconChainDepositContract,
-        uint256 _depositSize,
-        uint256 _preDepositAmount
-    ) {
-        if (_beaconChainDepositContract == address(0))
+    constructor(address _beaconChainDepositContract, uint256 _depositSize, uint256 _preDepositAmount) {
+        if (_beaconChainDepositContract == address(0)) {
             revert Errors.ZeroAddress();
-        if (_depositSize < 1 ether || _depositSize % 1 gwei != 0)
+        }
+        if (_depositSize < 1 ether || _depositSize % 1 gwei != 0) {
             revert Errors.ZeroMultiplier();
+        }
         if (
-            (_preDepositAmount != 0 &&
-                (_preDepositAmount > _depositSize ||
-                    _preDepositAmount < 1 ether)) ||
-            _preDepositAmount % 1 gwei != 0
+            (_preDepositAmount != 0 && (_preDepositAmount > _depositSize || _preDepositAmount < 1 ether))
+                || _preDepositAmount % 1 gwei != 0
         ) revert Errors.ZeroMultiplier();
         pirexEthValidatorVars.maxProcessedValidatorCount = 20;
         DEPOSIT_SIZE = _depositSize;
@@ -134,18 +133,14 @@ abstract contract InstitutionalPirexEthValidators is
         pirexEthValidatorVars.depositEtherPaused = Constants._NOT_PAUSED;
     }
 
-    function initialize(
-        address _pxEth,
-        address _initialDefaultAdmin,
-        address _iupxEth,
-        uint48 _initialDelay
-    ) public virtual initializer {
+    function initialize(address _pxEth, address _initialDefaultAdmin, address _iupxEth, uint48 _initialDelay)
+        public
+        virtual
+        initializer
+    {
         if (_pxEth == address(0)) revert Errors.ZeroAddress();
         if (_iupxEth == address(0)) revert Errors.ZeroAddress();
-        __AccessControlDefaultAdminRules_init(
-            _initialDelay,
-            _initialDefaultAdmin
-        );
+        __AccessControlDefaultAdminRules_init(_initialDelay, _initialDefaultAdmin);
         __ReentrancyGuard_init();
         pirexEthValidatorVars.maxProcessedValidatorCount = 20;
         pirexEthValidatorContracts.pxEth = PxEth(_pxEth);
@@ -163,11 +158,7 @@ abstract contract InstitutionalPirexEthValidators is
      *      specifically focusing on validator variables.
      * @return The current state variables in the form of a DataTypes.PirexEthValidatorVars struct.
      */
-    function getPirexEthValidatorVars()
-        external
-        view
-        returns (DataTypes.PirexEthValidatorVars memory)
-    {
+    function getPirexEthValidatorVars() external view returns (DataTypes.PirexEthValidatorVars memory) {
         return pirexEthValidatorVars;
     }
 
@@ -177,11 +168,7 @@ abstract contract InstitutionalPirexEthValidators is
      *      specifically focusing on contract addresses.
      * @return The current state variables in the form of a DataTypes.PirexEthValidatorContracts struct.
      */
-    function getPirexEthValidatorContracts()
-        external
-        view
-        returns (DataTypes.PirexEthValidatorContracts memory)
-    {
+    function getPirexEthValidatorContracts() external view returns (DataTypes.PirexEthValidatorContracts memory) {
         return pirexEthValidatorContracts;
     }
 
@@ -213,18 +200,12 @@ abstract contract InstitutionalPirexEthValidators is
      * @return     bytes32  Deposit data root hash
      * @return     address  pxETH receiver
      */
-    function getInitializedValidatorAt(
-        uint256 _i
-    )
+    function getInitializedValidatorAt(uint256 _i)
         external
         view
         returns (bytes memory, bytes memory, bytes memory, bytes32, address)
     {
-        return
-            _initializedValidators.get(
-                pirexEthValidatorVars.withdrawalCredentials,
-                _i
-            );
+        return _initializedValidators.get(pirexEthValidatorVars.withdrawalCredentials, _i);
     }
 
     /**
@@ -237,18 +218,12 @@ abstract contract InstitutionalPirexEthValidators is
      * @return     bytes32  Deposit data root hash
      * @return     address  pxETH receiver
      */
-    function getStakingValidatorAt(
-        uint256 _i
-    )
+    function getStakingValidatorAt(uint256 _i)
         external
         view
         returns (bytes memory, bytes memory, bytes memory, bytes32, address)
     {
-        return
-            _stakingValidators.get(
-                pirexEthValidatorVars.withdrawalCredentials,
-                _i
-            );
+        return _stakingValidators.get(pirexEthValidatorVars.withdrawalCredentials, _i);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -261,15 +236,12 @@ abstract contract InstitutionalPirexEthValidators is
      * @param  _contract        DataTypes.Contract  Contract
      * @param  contractAddress  address             Contract address
      */
-    function setContract(
-        DataTypes.Contract _contract,
-        address contractAddress
-    ) external onlyRole(Constants.GOVERNANCE_ROLE) {
+    function setContract(DataTypes.Contract _contract, address contractAddress)
+        external
+        onlyRole(Constants.GOVERNANCE_ROLE)
+    {
         InstitutionalPirexEthConfigurationLogic.executeSetContract(
-            pirexEthValidatorContracts,
-            pirexEthValidatorVars,
-            _contract,
-            contractAddress
+            pirexEthValidatorContracts, pirexEthValidatorVars, _contract, contractAddress
         );
     }
 
@@ -278,13 +250,9 @@ abstract contract InstitutionalPirexEthValidators is
      * @dev    Allows the governance role to set the percentage of the total supply of pxEth that will be used as maxBufferSize.
      * @param  _pct  uint256  Max buffer size percentage
      */
-    function setMaxBufferSizePct(
-        uint256 _pct
-    ) external onlyRole(Constants.GOVERNANCE_ROLE) {
+    function setMaxBufferSizePct(uint256 _pct) external onlyRole(Constants.GOVERNANCE_ROLE) {
         InstitutionalPirexEthConfigurationLogic.executeSetMaxBufferSizePct(
-            pirexEthValidatorVars,
-            pirexEthValidatorContracts,
-            _pct
+            pirexEthValidatorVars, pirexEthValidatorContracts, _pct
         );
     }
 
@@ -293,27 +261,16 @@ abstract contract InstitutionalPirexEthValidators is
      * @dev    Only the role with the GOVERNANCE_ROLE can execute this function.
      * @param _count  uint256  Maximum count of validators to be processed
      */
-    function setMaxProcessedValidatorCount(
-        uint256 _count
-    ) external onlyRole(Constants.GOVERNANCE_ROLE) {
-        InstitutionalPirexEthConfigurationLogic
-            .executeSetMaxProcessedValidatorCount(
-                pirexEthValidatorVars,
-                _count
-            );
+    function setMaxProcessedValidatorCount(uint256 _count) external onlyRole(Constants.GOVERNANCE_ROLE) {
+        InstitutionalPirexEthConfigurationLogic.executeSetMaxProcessedValidatorCount(pirexEthValidatorVars, _count);
     }
 
     /**
      * @notice Toggle the ability to deposit ETH to validators
      * @dev    Only the role with the GOVERNANCE_ROLE can execute this function.
      */
-    function togglePauseDepositEther()
-        external
-        onlyRole(Constants.GOVERNANCE_ROLE)
-    {
-        InstitutionalPirexEthConfigurationLogic.executeTogglePauseDepositEther(
-            pirexEthValidatorVars
-        );
+    function togglePauseDepositEther() external onlyRole(Constants.GOVERNANCE_ROLE) {
+        InstitutionalPirexEthConfigurationLogic.executeTogglePauseDepositEther(pirexEthValidatorVars);
     }
 
     /**
@@ -322,15 +279,11 @@ abstract contract InstitutionalPirexEthValidators is
      * @param _accounts  address[]  An array of addresses to be approved or revoked as burner accounts.
      * @param _state     bool       A boolean indicating whether to approve (true) or revoke (false) the burner account state.
      */
-    function toggleBurnerAccounts(
-        address[] calldata _accounts,
-        bool _state
-    ) external onlyRole(Constants.GOVERNANCE_ROLE) {
-        InstitutionalPirexEthConfigurationLogic.executeToggleBurnerAccounts(
-            burnerAccounts,
-            _accounts,
-            _state
-        );
+    function toggleBurnerAccounts(address[] calldata _accounts, bool _state)
+        external
+        onlyRole(Constants.GOVERNANCE_ROLE)
+    {
+        InstitutionalPirexEthConfigurationLogic.executeToggleBurnerAccounts(burnerAccounts, _accounts, _state);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -342,15 +295,9 @@ abstract contract InstitutionalPirexEthValidators is
      * @dev    Only the reward recipient can initiate the dissolution process.
      * @param  _pubKey  bytes  The public key of the validator to be dissolved.
      */
-    function dissolveValidator(
-        bytes calldata _pubKey
-    ) external payable override onlyRewardRecipient {
+    function dissolveValidator(bytes calldata _pubKey) external payable override onlyRewardRecipient {
         InstitutionalPirexEthWithdrawLogic.executeDissolveValidator(
-            status,
-            pirexEthValidatorVars,
-            _pubKey,
-            msg.value,
-            DEPOSIT_SIZE
+            status, pirexEthValidatorVars, _pubKey, msg.value, DEPOSIT_SIZE
         );
     }
 
@@ -375,10 +322,9 @@ abstract contract InstitutionalPirexEthValidators is
         uint256 _ethAmount = msg.value;
         DataTypes.ValidatorStatus _status = status[_pubKey];
 
-        if (
-            _status != DataTypes.ValidatorStatus.Staking &&
-            _status != DataTypes.ValidatorStatus.Withdrawable
-        ) revert Errors.StatusNotWithdrawableOrStaking();
+        if (_status != DataTypes.ValidatorStatus.Staking && _status != DataTypes.ValidatorStatus.Withdrawable) {
+            revert Errors.StatusNotWithdrawableOrStaking();
+        }
 
         if (_useBuffer) {
             InstitutionalPirexEthConfigurationLogic.updateBuffer(
@@ -399,9 +345,7 @@ abstract contract InstitutionalPirexEthValidators is
             if (!_unordered) {
                 _removedPubKey = _stakingValidators.removeOrdered(_removeIndex);
             } else {
-                _removedPubKey = _stakingValidators.removeUnordered(
-                    _removeIndex
-                );
+                _removedPubKey = _stakingValidators.removeUnordered(_removeIndex);
             }
 
             assert(keccak256(_pubKey) == keccak256(_removedPubKey));
@@ -423,12 +367,7 @@ abstract contract InstitutionalPirexEthValidators is
         }
         status[_pubKey] = DataTypes.ValidatorStatus.Slashed;
 
-        emit SlashValidator(
-            _pubKey,
-            _useBuffer,
-            _amount,
-            DEPOSIT_SIZE - _amount
-        );
+        emit SlashValidator(_pubKey, _useBuffer, _amount, DEPOSIT_SIZE - _amount);
     }
 
     /**
@@ -436,16 +375,14 @@ abstract contract InstitutionalPirexEthValidators is
      * @dev    Only callable when depositing Ether is paused and by a user with the GOVERNANCE_ROLE.
      * @param  _validators  DataTypes.Validator[]  An array of validator details (public key, withdrawal credentials, etc.).
      */
-    function addInitializedValidators(
-        DataTypes.Validator[] memory _validators
-    ) external onlyWhenDepositEtherPaused onlyRole(Constants.GOVERNANCE_ROLE) {
-        InstitutionalPirexEthValidatorManagementLogic
-            .executeAddInitializedValidators(
-                pirexEthValidatorVars,
-                status,
-                _initializedValidators,
-                _validators
-            );
+    function addInitializedValidators(DataTypes.Validator[] memory _validators)
+        external
+        onlyWhenDepositEtherPaused
+        onlyRole(Constants.GOVERNANCE_ROLE)
+    {
+        InstitutionalPirexEthValidatorManagementLogic.executeAddInitializedValidators(
+            pirexEthValidatorVars, status, _initializedValidators, _validators
+        );
     }
 
     /**
@@ -454,10 +391,11 @@ abstract contract InstitutionalPirexEthValidators is
      * @param  _fromIndex  uint256  The index of the validator to be swapped from.
      * @param  _toIndex    uint256  The index of the validator to be swapped to.
      */
-    function swapInitializedValidator(
-        uint256 _fromIndex,
-        uint256 _toIndex
-    ) external onlyWhenDepositEtherPaused onlyRole(Constants.GOVERNANCE_ROLE) {
+    function swapInitializedValidator(uint256 _fromIndex, uint256 _toIndex)
+        external
+        onlyWhenDepositEtherPaused
+        onlyRole(Constants.GOVERNANCE_ROLE)
+    {
         _initializedValidators.swap(_fromIndex, _toIndex);
     }
 
@@ -466,9 +404,11 @@ abstract contract InstitutionalPirexEthValidators is
      * @dev    Only callable when depositing Ether is paused and by a user with the GOVERNANCE_ROLE.
      * @param  _times  uint256  The count of pop operations to be performed.
      */
-    function popInitializedValidator(
-        uint256 _times
-    ) external onlyWhenDepositEtherPaused onlyRole(Constants.GOVERNANCE_ROLE) {
+    function popInitializedValidator(uint256 _times)
+        external
+        onlyWhenDepositEtherPaused
+        onlyRole(Constants.GOVERNANCE_ROLE)
+    {
         _initializedValidators.pop(_times);
     }
 
@@ -479,29 +419,21 @@ abstract contract InstitutionalPirexEthValidators is
      * @param  _removeIndex  uint256  The index of the validator to be removed.
      * @param  _unordered    bool     A flag indicating whether removal should be unordered (true) or ordered (false).
      */
-    function removeInitializedValidator(
-        bytes calldata _pubKey,
-        uint256 _removeIndex,
-        bool _unordered
-    ) external onlyWhenDepositEtherPaused onlyRole(Constants.GOVERNANCE_ROLE) {
-        InstitutionalPirexEthValidatorManagementLogic
-            .executeRemoveInitializedValidator(
-                _initializedValidators,
-                _pubKey,
-                _removeIndex,
-                _unordered
-            );
+    function removeInitializedValidator(bytes calldata _pubKey, uint256 _removeIndex, bool _unordered)
+        external
+        onlyWhenDepositEtherPaused
+        onlyRole(Constants.GOVERNANCE_ROLE)
+    {
+        InstitutionalPirexEthValidatorManagementLogic.executeRemoveInitializedValidator(
+            _initializedValidators, _pubKey, _removeIndex, _unordered
+        );
     }
 
     /**
      * @notice Clear all initialized validators from the queue.
      * @dev    Only callable when depositing Ether is paused and by a user with the GOVERNANCE_ROLE.
      */
-    function clearInitializedValidator()
-        external
-        onlyWhenDepositEtherPaused
-        onlyRole(Constants.GOVERNANCE_ROLE)
-    {
+    function clearInitializedValidator() external onlyWhenDepositEtherPaused onlyRole(Constants.GOVERNANCE_ROLE) {
         _initializedValidators.clear();
     }
 
@@ -510,11 +442,7 @@ abstract contract InstitutionalPirexEthValidators is
      * @dev    Only callable by a user with the KEEPER_ROLE and ensures that depositing Ether is not paused.
      *         This function initiates the deposit process to the ETH 2.0 deposit contract.
      */
-    function depositPrivileged()
-        external
-        nonReentrant
-        onlyRole(Constants.KEEPER_ROLE)
-    {
+    function depositPrivileged() external nonReentrant onlyRole(Constants.KEEPER_ROLE) {
         InstitutionalPirexEthDepositLogic.executeDepositPrivileged(
             pirexEthValidatorVars,
             pirexEthValidatorContracts,
@@ -565,9 +493,7 @@ abstract contract InstitutionalPirexEthValidators is
      * @dev    Only callable by the reward recipient.
      * @param  _endBlock           uint256  Block until which ETH rewards are computed.
      */
-    function harvest(
-        uint256 _endBlock
-    ) external payable override onlyRewardRecipient {
+    function harvest(uint256 _endBlock) external payable override onlyRewardRecipient {
         InstitutionalPirexEthDepositLogic.executeHarvest(
             pirexEthValidatorVars,
             pirexEthValidatorContracts,

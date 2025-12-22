@@ -20,11 +20,9 @@ interface IPirexEth {
      * @return postFeeAmount                uint256  The amount of pxETH burnt for the receiver.
      * @return feeAmount                    uint256  The amount of pxETH distributed as fees.
      */
-    function initiateRedemption(
-        uint256 _assets,
-        address _receiver,
-        bool _shouldTriggerValidatorExit
-    ) external returns (uint256 postFeeAmount, uint256 feeAmount);
+    function initiateRedemption(uint256 _assets, address _receiver, bool _shouldTriggerValidatorExit)
+        external
+        returns (uint256 postFeeAmount, uint256 feeAmount);
 
     /**
      * @notice Dissolve validator
@@ -65,7 +63,5 @@ interface IPirexEth {
      * @param  _pubKey  bytes  The public key of the validator.
      * @return The status of the validator as a DataTypes.ValidatorStatus enum value.
      */
-    function status(
-        bytes calldata _pubKey
-    ) external view returns (DataTypes.ValidatorStatus);
+    function status(bytes calldata _pubKey) external view returns (DataTypes.ValidatorStatus);
 }
