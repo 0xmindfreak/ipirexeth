@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.25;
 
-import {
-    AccessControlDefaultAdminRulesUpgradeable
-} from "openzeppelin-contracts-upgradeable/contracts/access/extensions/AccessControlDefaultAdminRulesUpgradeable.sol";
+import {AccessControlDefaultAdminRulesUpgradeable} from "openzeppelin-contracts-upgradeable/contracts/access/extensions/AccessControlDefaultAdminRulesUpgradeable.sol";
 import {ERC4626} from "solmate/mixins/ERC4626.sol";
 import {DataTypes} from "./libraries/DataTypes.sol";
 import {IPirexEth} from "./interfaces/IPirexEth.sol";
@@ -114,8 +112,14 @@ contract RewardRecipientGateway is
      * @param initialDelay        uint48  The initial delay value.
      * @param initialDefaultAdmin address The initial default admin address.
      */
-    function initialize(uint48 initialDelay, address initialDefaultAdmin) external initializer {
-        __AccessControlDefaultAdminRules_init(initialDelay, initialDefaultAdmin);
+    function initialize(
+        uint48 initialDelay,
+        address initialDefaultAdmin
+    ) external initializer {
+        __AccessControlDefaultAdminRules_init(
+            initialDelay,
+            initialDefaultAdmin
+        );
     }
 
     /**
@@ -123,7 +127,9 @@ contract RewardRecipientGateway is
      * @dev    Allows the dissolution of a validator by the Oracle.
      * @param  _pubKey  bytes  Key of the validator.
      */
-    function dissolveValidator(bytes calldata _pubKey) external payable onlyRole(ORACLE_ROLE) {
+    function dissolveValidator(
+        bytes calldata _pubKey
+    ) external payable onlyRole(ORACLE_ROLE) {
         // Check which set the validator belongs to
         IPirexEth _pirexEth = _getValidatorManager(_pubKey);
         _pirexEth.dissolveValidator{value: msg.value}(_pubKey);
@@ -135,7 +141,10 @@ contract RewardRecipientGateway is
      * @param  _pubKey  bytes    Key of the validator.
      * @param  _amount  uint256  ETH amount.
      */
-    function dissolveValidator(bytes calldata _pubKey, uint256 _amount) external onlyRole(ORACLE_ROLE) {
+    function dissolveValidator(
+        bytes calldata _pubKey,
+        uint256 _amount
+    ) external onlyRole(ORACLE_ROLE) {
         // Check which set the validator belongs to
         IPirexEth _pirexEth = _getValidatorManager(_pubKey);
         _pirexEth.dissolveValidator{value: _amount}(_pubKey);
@@ -159,7 +168,9 @@ contract RewardRecipientGateway is
         bool _useBuffer,
         DataTypes.BurnerAccount[] calldata _burnerAccounts
     ) external payable onlyRole(KEEPER_ROLE) {
-        if (msg.sender != legacyRewardRecipient && _useBuffer && msg.value > 0) {
+        if (
+            msg.sender != legacyRewardRecipient && _useBuffer && msg.value > 0
+        ) {
             revert Errors.NoETHAllowed();
         }
 
@@ -167,15 +178,26 @@ contract RewardRecipientGateway is
         DataTypes.ValidatorStatus _status = pirexEth.status(_pubKey);
         IPirexEth _pirexEth;
 
-        if (_status == DataTypes.ValidatorStatus.Staking || _status == DataTypes.ValidatorStatus.Withdrawable) {
+        if (
+            _status == DataTypes.ValidatorStatus.Staking ||
+            _status == DataTypes.ValidatorStatus.Withdrawable
+        ) {
             _pirexEth = pirexEth;
         } else {
             // No further check needed as it will revert anyway if invalid pubKey is specified
             _pirexEth = institutionalPirexEth;
         }
 
-        _pirexEth.slashValidator{value: (msg.sender == legacyRewardRecipient ? 0 : _amount) + msg.value}(
-            _pubKey, _removeIndex, _amount, _unordered, _useBuffer, _burnerAccounts
+        _pirexEth.slashValidator{
+            value: (msg.sender == legacyRewardRecipient ? 0 : _amount) +
+                msg.value
+        }(
+            _pubKey,
+            _removeIndex,
+            _amount,
+            _unordered,
+            _useBuffer,
+            _burnerAccounts
         );
     }
 
@@ -194,7 +216,10 @@ contract RewardRecipientGateway is
      * @param  _amount    uint256  Amount of ETH to be harvested.
      * @param  _endBlock  uint256  Block until which ETH rewards are computed.
      */
-    function harvest(uint256 _amount, uint256 _endBlock) external onlyRole(KEEPER_ROLE) {
+    function harvest(
+        uint256 _amount,
+        uint256 _endBlock
+    ) external onlyRole(KEEPER_ROLE) {
         _distributeRewards(_amount, _endBlock);
     }
 
@@ -203,8 +228,12 @@ contract RewardRecipientGateway is
      * @param  _pubKey  bytes      Key of the validator.
      * @return          IPirexEth  PirexEth instance managing the specified pubKey
      */
-    function _getValidatorManager(bytes calldata _pubKey) internal view returns (IPirexEth) {
-        if (pirexEth.status(_pubKey) == DataTypes.ValidatorStatus.Withdrawable) {
+    function _getValidatorManager(
+        bytes calldata _pubKey
+    ) internal view returns (IPirexEth) {
+        if (
+            pirexEth.status(_pubKey) == DataTypes.ValidatorStatus.Withdrawable
+        ) {
             return pirexEth;
         } else {
             // No further check needed as it will revert anyway if invalid pubKey is specified
@@ -223,14 +252,15 @@ contract RewardRecipientGateway is
         // Calculate the rewards that should go to the institutional system based on the total assets ratio
         uint256 standardAssets = autoPxEth.totalAssets();
         uint256 institutionalAssets = institutionalAutoPxEth.totalAssets();
-        uint256 institutionalRewards = (institutionalAssets * _amount) / (standardAssets + institutionalAssets);
+        uint256 institutionalRewards = (institutionalAssets * _amount) /
+            (standardAssets + institutionalAssets);
         uint256 standardRewards = _amount - institutionalRewards;
 
         // Prevent harvest when either system's reward is still below reward rate for 1 week
         // Note that this restriction only applies to vaults managing non-zero assets
         if (
-            (standardRewards < 604_800 && standardAssets > 0)
-                || (institutionalRewards < 604_800 && institutionalAssets > 0)
+            (standardRewards < 604_800 && standardAssets > 0) ||
+            (institutionalRewards < 604_800 && institutionalAssets > 0)
         ) {
             revert Errors.NoRewards();
         }
